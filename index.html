@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>메타 PRO 영어 메타인지 분석표</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        :root {
+            --p-main: #1e3a8a;    /* 메인 네이비 */
+            --p-border: #94a3b8;  /* 테두리 색상 */
+            --p-bg: #f8fafc;      /* 연한 배경 */
+            --p-dark: #334155;
+            --p-red: #ef4444;
+        }
+
+        * { box-sizing: border-box; font-family: 'Pretendard', sans-serif; color: var(--p-dark); margin: 0; padding: 0; }
+        body { background-color: #cbd5e1; display: flex; justify-content: center; padding: 20px; }
+
+        /* A4 세로(Portrait) 규격 절대 고정 */
+        .page-container {
+            width: 210mm; height: 297mm; 
+            background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 10mm 12mm; display: flex; flex-direction: column; position: relative;
+            overflow: hidden;
+        }
+
+        .no-print { position: absolute; top: 10px; right: 10px; }
+        .btn-print { padding: 6px 12px; font-size: 12px; font-weight: bold; border: none; border-radius: 4px; background: var(--p-main); color: #fff; cursor: pointer; }
+
+        /* 1. 헤더 영역 */
+        .header-top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--p-main); padding-bottom: 6px; margin-bottom: 8px; }
+        .title-box { display: flex; flex-direction: column; gap: 4px; }
+        .title-box h1 { font-size: 21px; font-weight: 900; color: var(--p-main); display: flex; align-items: baseline; white-space: nowrap; letter-spacing: -0.5px; }
+        .title-box h1 span { margin: 0 4px; display: inline-flex; align-items: baseline; }
+        .title-box h1 input { width: 30px; text-align: center; font-size: 22px; font-weight: 900; color: var(--p-main); border: none; border-bottom: 3px solid var(--p-main); outline: none; background: transparent; padding: 0 2px; }
+        .title-box p { font-size: 10.5px; font-weight: bold; color: var(--p-red); margin-left: 2px; }
+        
+        .info-wrapper { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+        .info-row { display: flex; gap: 10px; align-items: center; font-size: 11px; font-weight: bold; }
+        .info-item { display: flex; align-items: center; gap: 4px; }
+        .info-item input { border: none; border-bottom: 1px solid #000; font-size: 11px; text-align: center; font-weight: bold; outline: none; padding: 1px; color: var(--p-main); }
+
+        /* 2. 45문항 2단 테이블 */
+        .table-wrapper { display: flex; gap: 8px; flex: 1; margin-bottom: 8px; min-height: 0; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; height: 100%; }
+        th, td { border: 1px solid var(--p-border); text-align: center; vertical-align: middle; padding: 2px 1px; font-size: 10px; } 
+        th { background: var(--p-bg); font-weight: 800; padding: 4px 1px; font-size: 11px; } 
+        
+        .col-num { width: 7%; font-weight: 900; background: #f1f5f9; }
+        .col-score { width: 7%; }
+        .col-chk { width: 7%; }
+        .col-ox { width: 5.5%; }
+        .col-desc { width: 33%; }
+
+        input.cell-input { width: 100%; height: 100%; border: none; text-align: center; font-size: 10px; outline: none; background: transparent; padding: 0; }
+        input.cell-input:focus { background: #fef08a; }
+        input[type="radio"] { width: 10px; height: 10px; accent-color: var(--p-main); cursor: pointer; margin: 0; padding: 0; } 
+
+        /* 3. 하단 심층 분석 영역 */
+        .analysis-section { border: 2px solid var(--p-main); border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+        
+        /* 범례 */
+        .legend-box { background: #f8fafc; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--p-border); display: flex; flex-direction: column; gap: 3px; }
+        .legend-box-top { display: flex; justify-content: space-between; font-size: 9px; font-weight: 600; color: var(--p-dark); }
+        .legend-row { display: flex; gap: 4px; align-items: flex-start; font-size: 8.5px; line-height: 1.3; color: #475569; letter-spacing: -0.3px; }
+        .badge { background: var(--p-main); color: #fff; padding: 1px 3px; border-radius: 3px; font-weight: bold; font-size: 8.5px; min-width: 16px; text-align: center; flex-shrink: 0; }
+
+        /* 3단 분할 그리드 */
+        .bottom-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
+        .col-left { display: flex; flex-direction: column; }
+        .col-right { display: flex; flex-direction: column; gap: 6px; }
+        
+        .analysis-card { background: #fff; border: 1px solid var(--p-border); padding: 6px; border-radius: 4px; height: 100%; }
+        .card-title { font-size: 10.5px; font-weight: 900; color: var(--p-main); margin-bottom: 4px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--p-main); padding-bottom: 2px; }
+        
+        /* 💡 영어 맞춤형: 1단 세로 배열 적용 */
+        .signal-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+        .signal-group h4 { font-size: 9.5px; font-weight: 900; color: var(--p-main); border-bottom: 1px dashed var(--p-border); padding-bottom: 2px; margin-bottom: 3px; }
+        .signal-group ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+        .signal-group li { font-size: 8.5px; color: var(--p-dark); display: flex; align-items: flex-start; gap: 4px; font-weight: 600; line-height: 1.25; letter-spacing: -0.3px; cursor: pointer; }
+        .signal-group input[type="checkbox"] { width: 8.5px; height: 8.5px; margin-top: 1px; accent-color: var(--p-main); cursor: pointer; flex-shrink: 0; }
+
+        /* 카드 2: 실수 유형 (3단 + 1줄) */
+        .mistake-wrapper { display: flex; flex-direction: column; gap: 5px; }
+        .mistake-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        .mistake-item { font-size: 8.5px; color: var(--p-dark); display: flex; align-items: flex-start; gap: 3px; font-weight: 600; line-height: 1.2; letter-spacing: -0.3px; cursor: pointer; }
+        .mistake-item input[type="checkbox"] { width: 8.5px; height: 8.5px; margin-top: 1px; accent-color: var(--p-main); cursor: pointer; flex-shrink: 0; }
+        .mistake-item span b { color: var(--p-main); font-weight: 900; }
+        
+        .mistake-other { display: flex; align-items: center; gap: 4px; font-size: 8.5px; color: var(--p-dark); font-weight: 600; width: 100%; cursor: pointer; margin-top: 2px; }
+        .mistake-other input[type="checkbox"] { width: 8.5px; height: 8.5px; accent-color: var(--p-main); cursor: pointer; flex-shrink: 0; }
+        .mistake-other input[type="text"] { flex: 1; border: none; border-bottom: 1px solid #94a3b8; outline: none; background: transparent; font-size: 8.5px; padding-bottom: 1px; }
+
+        /* 카드 3: 시험 과정 자기평가 */
+        .process-list { display: flex; flex-direction: column; gap: 3px; }
+        .process-item { display: flex; flex-direction: column; gap: 1px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 2px; }
+        .process-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+        .process-item label { font-size: 8.5px; font-weight: 900; color: var(--p-dark); }
+        .process-item input { border: none; font-size: 8.5px; width: 100%; color: #64748b; background: transparent; outline: none; padding: 1px 0; }
+
+        @media print {
+            body { background: none; padding: 0; }
+            .no-print { display: none !important; }
+            .page-container { box-shadow: none; margin: 0; width: 210mm; height: 297mm; border: none; padding: 8mm 10mm; }
+            @page { size: A4 portrait; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        <div class="no-print">
+            <button class="btn-print" onclick="window.print()">🖨️ A4 세로 1쪽 인쇄하기</button>
+        </div>
+
+        <div class="header-top">
+            <div class="title-box">
+                <h1>메타 PRO 영어 <span>(<input type="text">)</span>월 메타인지 분석표</h1>
+                <p>※ 모의고사는 점수보다 분석이 중요합니다!</p>
+            </div>
+            <div class="info-wrapper">
+                <div class="info-row">
+                    <div class="info-item">시험일 <input type="date" style="width:105px;"></div>
+                    <div class="info-item">학년 <input type="text" style="width:40px;"></div>
+                    <div class="info-item">좌석 <input type="text" style="width:40px;"></div>
+                    <div class="info-item">이름 <input type="text" style="width:70px;"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-item">목표 대학/전공 <input type="text" placeholder="예: 중앙대 기계공학" style="width:120px;"></div>
+                    <div class="info-item">선택과목 <input type="text" placeholder="공통" style="width:60px;"></div>
+                    <div class="info-item" style="margin-left: 4px;">
+                        <span style="background:var(--p-main); color:#fff; padding:2px 6px; border-radius:3px; font-size:10px;">원점수</span> 
+                        <input type="text" style="width:30px; font-size:14px; font-weight:900;"> 점
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="table-left">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="col-num">번호</th>
+                        <th rowspan="2" class="col-score">배점</th>
+                        <th rowspan="2" class="col-score">채점</th>
+                        <th colspan="5">5단계 분석</th>
+                        <th rowspan="2" class="col-desc">원인 및 보완점 (간략히)</th>
+                    </tr>
+                    <tr>
+                        <th class="col-ox">확</th><th class="col-ox">찍</th><th class="col-ox">시</th><th class="col-ox">실</th><th class="col-ox">모</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <script>
+                        for(let i=1; i<=23; i++) {
+                            document.write(`
+                                <tr>
+                                    <td class="col-num">${i}</td>
+                                    <td><input type="text" class="cell-input"></td>
+                                    <td><input type="text" class="cell-input"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="text" class="cell-input"></td>
+                                </tr>
+                            `);
+                        }
+                    </script>
+                </tbody>
+            </table>
+
+            <table id="table-right">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="col-num">번호</th>
+                        <th rowspan="2" class="col-score">배점</th>
+                        <th rowspan="2" class="col-score">채점</th>
+                        <th colspan="5">5단계 분석</th>
+                        <th rowspan="2" class="col-desc">원인 및 보완점 (간략히)</th>
+                    </tr>
+                    <tr>
+                        <th class="col-ox">확</th><th class="col-ox">찍</th><th class="col-ox">시</th><th class="col-ox">실</th><th class="col-ox">모</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <script>
+                        for(let i=24; i<=45; i++) {
+                            document.write(`
+                                <tr>
+                                    <td class="col-num">${i}</td>
+                                    <td><input type="text" class="cell-input"></td>
+                                    <td><input type="text" class="cell-input"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="radio" name="q${i}"></td>
+                                    <td><input type="text" class="cell-input"></td>
+                                </tr>
+                            `);
+                        }
+                        document.write(`<tr><td colspan="9" style="border:none; background:transparent;"></td></tr>`);
+                    </script>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="analysis-section">
+            
+            <div class="legend-box">
+                <div class="legend-box-top">
+                    <span style="color:var(--p-main);">📌 5단계 분석 기준</span>
+                </div>
+                <div class="legend-row">
+                    <span class="badge">확</span> <span>맞은 문제 중에 확실하게 아는 문제 (개념, 풀이과정, 선지 등을 말로 설명할 수 있는 문제)</span>
+                </div>
+                <div class="legend-row">
+                    <span class="badge">찍</span> <span>찍어서 맞춘 문제 (설명 불가) / 난이도가 있어 찍어서 맞았으나 시간이 부족했던 문제</span>
+                </div>
+                <div class="legend-row">
+                    <span class="badge" style="background:#f59e0b;">시</span> <span>시간 더 주면 풀 수 있는 문제 / 난이도 있어 아예 풀지 못한 문제 (<b>반드시 다시 풀어볼 것</b>)</span>
+                </div>
+                <div class="legend-row">
+                    <span class="badge" style="background:#ef4444;">실</span> <span>단순 실수로 틀린 문제 (개념이나 풀이과정은 설명 가능함)</span>
+                </div>
+                <div class="legend-row">
+                    <span class="badge" style="background:#64748b;">모</span> <span>아예 모르는 문제 (개념, 풀이과정 등을 말로 전혀 설명할 수 없음)</span>
+                </div>
+            </div>
+
+            <div class="bottom-grid">
+                
+                <div class="col-left">
+                    <div class="analysis-card">
+                        <div class="card-title">💡 심층분석 1. 찍 / 모 SIGNAL</div>
+                        <div class="signal-grid">
+                            <div class="signal-group">
+                                <h4>[듣기 (1~17번)]</h4>
+                                <ul>
+                                    <li><label><input type="checkbox"> 연음, 강세 등 소리(발음) 청취 불가 및 듣기 기본 어휘 부족</label></li>
+                                    <li><label><input type="checkbox"> 핵심 키워드는 들리나 문장의 세부 정보 매칭 실패</label></li>
+                                    <li><label><input type="checkbox"> 대화의 상황, 관계, 화자의 의도 등 전반적 맥락 파악 실패</label></li>
+                                    <li><label><input type="checkbox"> 숫자 계산, 간접 말하기 등 특정 유형 풀이 전략 및 체화 부족</label></li>
+                                    <li><label><input type="checkbox"> 긴 담화(16~17번) 청취 시 집중력 저하 및 복합 정보 추론 실패</label></li>
+                                </ul>
+                            </div>
+                            <div class="signal-group">
+                                <h4>[독해 (18~45번)]</h4>
+                                <ul>
+                                    <li><label><input type="checkbox"> 필수 영단어 암기 부족 및 다의어/관용어 문맥적 파악 실패</label></li>
+                                    <li><label><input type="checkbox"> 복잡한 구문(수식, 도치 등) 분석 불가 및 정확한 문장 해석 실패</label></li>
+                                    <li><label><input type="checkbox"> 해석은 되나 지문의 핵심 소재 및 대의(주제/요지) 파악 부족</label></li>
+                                    <li><label><input type="checkbox"> 지칭, 접속사 등 논리적 단서 누락 및 흐름 파악 실패 (순서/삽입)</label></li>
+                                    <li><label><input type="checkbox"> 고난도 유형(빈칸/함축 의미)의 지문 내 논리적 근거 도출 실패</label></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-right">
+                    
+                    <div class="analysis-card" style="padding-bottom: 6px;">
+                        <div class="card-title">⚠️ 심층분석 2. 실 (실수 원인)</div>
+                        <div class="mistake-wrapper">
+                            <div class="mistake-grid">
+                                <label class="mistake-item">
+                                    <input type="checkbox"> 
+                                    <span><b>발문 오독</b><br>(일치/불일치 혼동 등)</span>
+                                </label>
+                                <label class="mistake-item">
+                                    <input type="checkbox"> 
+                                    <span><b>판단 오류</b><br>(매력적인 오답 등)</span>
+                                </label>
+                                <label class="mistake-item" style="align-items: center;">
+                                    <input type="checkbox" style="margin-top:0;"> 
+                                    <span><b>마킹 실수</b></span>
+                                </label>
+                            </div>
+                            <label class="mistake-other">
+                                <input type="checkbox"> <span><b>기타 원인</b></span>
+                                <input type="text" placeholder="예: 빈칸 추론 시간 부족으로 인한 조급함">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="analysis-card">
+                        <div class="card-title">📝 심층분석 3. 시험 과정 자기평가</div>
+                        <div class="process-list">
+                            <div class="process-item">
+                                <label>① 시험 시작 전 나의 루틴은?</label>
+                                <input type="text" placeholder="예: 영어 단어장 가볍게 훑어보며 워밍업">
+                            </div>
+                            <div class="process-item">
+                                <label>② 시험 중 집중력은 어땠는가?</label>
+                                <input type="text" placeholder="예: 점심 직후라 30번대 독해 시 집중력 저하됨">
+                            </div>
+                            <div class="process-item">
+                                <label>③ 시험 시간이 부족했는가? (원인)</label>
+                                <input type="text" placeholder="예: 순서/삽입 문제에서 확신이 없어 시간 지체">
+                            </div>
+                            <div class="process-item">
+                                <label>④ 추후 보완 전략은?</label>
+                                <input type="text" placeholder="예: 매일 구문 독해 연습 및 점심 직후 실전 모의고사 풀이">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
